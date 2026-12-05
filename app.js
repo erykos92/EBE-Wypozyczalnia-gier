@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   obsluzRouting();
 
   try {
-    const res = await fetch('data/gry.json');
+    const res = await fetch(`data/gry.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Nie znaleziono pliku data/gry.json (status ${res.status})`);
     wszystkieGry = await res.json();
     wypelnijSelectyGier();
