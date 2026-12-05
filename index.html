@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EBE Wypożyczalnia Gier — Klub Studencki</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- RAMY GRAFICZNE: Wspólny nagłówek i nawigacja -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#start" class="brand">
+        <span class="brand-badge">EBE</span>
+        <span>Wypożyczalnia Gier</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Nawigacja główna">
+        <a href="#start" class="nav-link" data-route="start">Start</a>
+        <a href="#lista" class="nav-link" data-route="lista">Lista gier</a>
+        <a href="#szczegoly?id=tajniacy" class="nav-link" data-route="szczegoly">Szczegóły gry</a>
+        <a href="#rezerwacja?id=tajniacy" class="nav-link" data-route="rezerwacja">Rezerwacja</a>
+        <a href="#zglos" class="nav-link" data-route="zglos">Zgłoś brak</a>
+      </nav>
+
+      <div class="user-pill">Student: <strong>Anna K.</strong></div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- EKRAN 1: START (cel użytkownika, polecenie główne i 3 punkty startowe) -->
+    <section id="ekran-start" class="screen" aria-labelledby="tytul-start">
+      <div class="hero-card">
+        <span class="eyebrow">Studencki Klub Gier Planszowych</span>
+        <h1 id="tytul-start">Znajdź i zarezerwuj grę planszową na dzisiejszy wieczór</h1>
+        <p class="subtitle">
+          Sprawdź w kilkadziesiąt sekund, które tytuły są wolne w klubie, dopasuj grę do liczby osób przy stoliku i odbierz egzemplarz przy barze.
+        </p>
+        <div class="actions-row">
+          <a href="#lista" class="btn btn-primary btn-lg">Przeglądaj wszystkie gry (14)</a>
+          <a href="#rezerwacja?id=tajniacy" class="btn btn-secondary">Szybka rezerwacja</a>
+        </div>
+      </div>
+
+      <h2 class="section-title">Wybierz punkt startowy dopasowany do stolika</h2>
+      <div class="start-points-grid">
+        <a href="#lista?filtr=dostepne" class="start-point-card">
+          <span class="sp-badge">1. Od ręki</span>
+          <h3>Dostępne teraz w klubie</h3>
+          <p>Pokaż wyłącznie gry, które mają wolne egzemplarze na półce i można je od razu odebrać.</p>
+        </a>
+        <a href="#lista?filtr=szybkie" class="start-point-card">
+          <span class="sp-badge">2. Do 30 min</span>
+          <h3>Szybka gra na rozgrzewkę</h3>
+          <p>Tytuły z prostymi zasadami idealne na przerwę między zajęciami lub start wieczoru.</p>
+        </a>
+        <a href="#lista?filtr=duza-ekipa" class="start-point-card">
+          <span class="sp-badge">3. 5+ osób</span>
+          <h3>Gry dla większej ekipy</h3>
+          <p>Gry imprezowe i drużynowe mieszczące od 5 do 10 graczy przy jednym stoliku.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- EKRAN 2: LISTA GIER (wszystkie rekordy z pliku JSON) -->
+    <section id="ekran-lista" class="screen" aria-labelledby="tytul-lista">
+      <div class="screen-header">
+        <div>
+          <h1 id="tytul-lista">Katalog gier klubowych</h1>
+          <p class="subtitle">Wszystkie rekordy wczytane z bazy klubu (<code>data/gry.json</code>).</p>
+        </div>
+        <span id="licznik-gier" class="counter-badge">Ładowanie...</span>
+      </div>
+
+      <div class="filters-bar">
+        <label class="filter-field">
+          <span>Szukaj tytułu</span>
+          <input type="search" id="filtr-szukaj" placeholder="np. Tajniacy, Azul...">
+        </label>
+        <label class="filter-field">
+          <span>Liczba graczy</span>
+          <select id="filtr-gracze">
+            <option value="0">Dowolna</option>
+            <option value="2">2 osoby</option>
+            <option value="4">4 osoby</option>
+            <option value="5">5+ osób</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Maks. czas gry</span>
+          <select id="filtr-czas">
+            <option value="0">Dowolny</option>
+            <option value="30">Do 30 min</option>
+            <option value="60">Do 60 min</option>
+          </select>
+        </label>
+        <label class="filter-checkbox">
+          <input type="checkbox" id="filtr-dostepne">
+          <span>Tylko dostępne (&gt; 0)</span>
+        </label>
+      </div>
+
+      <div id="lista-gier" class="games-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- EKRAN 3: SZCZEGÓŁY GRY (wybrany po id, odporny na odświeżenie F5) -->
+    <section id="ekran-szczegoly" class="screen" aria-labelledby="tytul-szczegoly">
+      <nav class="breadcrumbs" aria-label="Okruszki">
+        <a href="#start" class="link-btn">Start</a>
+        <span>&rsaquo;</span>
+        <a href="#lista" class="link-btn">Lista gier</a>
+        <span>&rsaquo;</span>
+        <span id="okruszek-gra">Szczegóły</span>
+      </nav>
+
+      <div class="card detail-layout">
+        <div id="szczegoly-obrazek" class="detail-cover"></div>
+        <div class="detail-body">
+          <div id="szczegoly-kategoria" class="game-cat">Kategoria</div>
+          <h1 id="tytul-szczegoly" class="wrap-title">Tytuł gry</h1>
+          <div id="szczegoly-status"></div>
+          <div id="szczegoly-meta" class="meta-tags"></div>
+          <p id="szczegoly-opis" class="detail-desc"></p>
+
+          <h3>Opinie studentów</h3>
+          <ul id="szczegoly-opinie" class="opinions-list"></ul>
+
+          <div class="actions-row">
+            <a id="btn-do-rezerwacji" href="#rezerwacja" class="btn btn-primary">Zarezerwuj na wieczór</a>
+            <a id="btn-do-zglos" href="#zglos" class="btn btn-secondary">Zgłoś brakujący element</a>
+            <a href="#lista" class="btn btn-ghost">&larr; Wróć do listy</a>
+            <a href="#start" class="btn btn-ghost">Start</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 4: FORMULARZ REZERWACJI -->
+    <section id="ekran-rezerwacja" class="screen" aria-labelledby="tytul-rezerwacja">
+      <nav class="breadcrumbs" aria-label="Okruszki">
+        <a href="#start" class="link-btn">Start</a>
+        <span>&rsaquo;</span>
+        <a href="#lista" class="link-btn">Lista gier</a>
+        <span>&rsaquo;</span>
+        <span>Formularz rezerwacji</span>
+      </nav>
+
+      <div class="card form-card">
+        <h1 id="tytul-rezerwacja">Rezerwacja gry na wieczór</h1>
+        <p class="subtitle">Wypełnij dane rezerwacji dla wybranego tytułu.</p>
+
+        <form id="form-rezerwacja" class="simple-form">
+          <label for="rez-gra">
+            <span>Wybrana gra</span>
+            <select id="rez-gra" name="gra"></select>
+          </label>
+          <label for="rez-data">
+            <span>Data odbioru</span>
+            <input type="date" id="rez-data" name="data" value="2026-12-09" required>
+          </label>
+          <label for="rez-godzina">
+            <span>Godzina odbioru w klubie</span>
+            <input type="time" id="rez-godzina" name="godzina" value="18:30" required>
+          </label>
+          <label for="rez-gracze">
+            <span>Liczba graczy przy stoliku</span>
+            <input type="number" id="rez-gracze" name="gracze" min="1" max="12" value="4" required>
+          </label>
+          <label for="rez-telefon">
+            <span>Telefon SMS (opcjonalnie)</span>
+            <input type="tel" id="rez-telefon" name="telefon" placeholder="np. 501 234 567">
+          </label>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Potwierdź rezerwację</button>
+            <a href="#lista" class="btn btn-secondary">Anuluj</a>
+            <a href="#start" class="btn btn-ghost">Wróć na start</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- EKRAN 5: FORMULARZ ZGŁOSZENIA BRAKU -->
+    <section id="ekran-zglos" class="screen" aria-labelledby="tytul-zglos">
+      <nav class="breadcrumbs" aria-label="Okruszki">
+        <a href="#start" class="link-btn">Start</a>
+        <span>&rsaquo;</span>
+        <span>Zgłoszenie braku</span>
+      </nav>
+
+      <div class="card form-card">
+        <h1 id="tytul-zglos">Zgłoś brakujący element w pudełku</h1>
+        <p class="subtitle">Pomóż utrzymać kompletność gier w klubie studenckim.</p>
+
+        <form id="form-zglos" class="simple-form">
+          <label for="zglos-gra">
+            <span>Gra, której dotyczy zgłoszenie</span>
+            <select id="zglos-gra" name="gra"></select>
+          </label>
+          <label for="zglos-typ">
+            <span>Rodzaj problemu</span>
+            <select id="zglos-typ" name="typ">
+              <option>Brakujący pionek lub żeton</option>
+              <option>Brakująca karta</option>
+              <option>Brak instrukcji</option>
+              <option>Uszkodzenie pudełka lub planszy</option>
+            </select>
+          </label>
+          <label for="zglos-opis">
+            <span>Szczegółowy opis braku</span>
+            <textarea id="zglos-opis" name="opis" rows="3" placeholder="Opisz, jakiego elementu brakuje..."></textarea>
+          </label>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Wyślij zgłoszenie</button>
+            <a href="#start" class="btn btn-secondary">Anuluj i wróć na start</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- RAMY GRAFICZNE: Dolna nawigacja mobilna oraz wspólna stopka -->
+  <nav class="bottom-nav" aria-label="Nawigacja mobilna">
+    <a href="#start" class="nav-link" data-route="start">Start</a>
+    <a href="#lista" class="nav-link" data-route="lista">Lista</a>
+    <a href="#szczegoly?id=tajniacy" class="nav-link" data-route="szczegoly">Szczegóły</a>
+    <a href="#rezerwacja?id=tajniacy" class="nav-link" data-route="rezerwacja">Rezerwuj</a>
+  </nav>
+
+  <footer class="footer">
+    <div class="container">
+      EBE Wypożyczalnia Gier &bull; Zespół 24, LB3 &bull; Projekt zespołowy (K2)
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
