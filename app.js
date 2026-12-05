@@ -14,6 +14,7 @@ function generujOkladkeSvg(tytul, kolor) {
 function wypelnijSelectyGier() {
   ['rez-gra', 'zglos-gra'].forEach(selectId => {
     const sel = document.getElementById(selectId);
+    if (!sel) return;
     sel.innerHTML = '';
     wszystkieGry.forEach(g => {
       const opt = document.createElement('option');
@@ -156,10 +157,19 @@ function obsluzRouting() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const res = await fetch('data/gry.json');
-  wszystkieGry = await res.json();
+  window.addEventListener('hashchange', obsluzRouting);
+  obsluzRouting();
 
-  wypelnijSelectyGier();
+  try {
+    const res = await fetch('data/gry.json');
+    if (!res.ok) throw new Error(`Nie znaleziono pliku data/gry.json (status ${res.status})`);
+    wszystkieGry = await res.json();
+    wypelnijSelectyGier();
+    obsluzRouting();
+  } catch (err) {
+    document.getElementById('licznik-gier').textContent = 'Błąd wczytywania danych';
+    document.getElementById('lista-gier').innerHTML = `<div class="card"><strong>Błąd pliku JSON:</strong> ${err.message}. Sprawdź, czy plik nazywa się dokładnie <code>data/gry.json</code> i ma poprawny format.</div>`;
+  }
 
   ['filtr-szukaj', 'filtr-gracze', 'filtr-czas', 'filtr-dostepne'].forEach(id => {
     document.getElementById(id).addEventListener('input', renderujListe);
@@ -177,7 +187,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     alert('Zapisano zgłoszenie braku (walidacja szczegółowa w kolejnym etapie).');
     window.location.hash = 'start';
   });
-
-  window.addEventListener('hashchange', obsluzRouting);
-  obsluzRouting();
 });
